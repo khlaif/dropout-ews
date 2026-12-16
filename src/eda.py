@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.patches import Patch
 from sklearn.metrics import roc_auc_score
 
 from config import (TRAIN_CSV, FIG_DIR, TABLE_DIR, TARGET, BINARY_TARGET,
@@ -151,13 +152,13 @@ def leakage_check(df):
                                "2nd semester": "crimson"})
     fig, ax = plt.subplots(figsize=(9, 7))
     ax.barh(top["feature"], top["single_feature_auc"], color=colors)
-    ax.axvline(0.5, color="black", ls=":", label="random (0.5)")
-    for g, c in [("enrollment", "steelblue"), ("1st semester", "orange"),
-                 ("2nd semester", "crimson")]:
-        ax.barh([], [], color=c, label=g)
+    ax.axvline(0.5, color="black", ls=":")
+    handles = [Patch(color=c, label=g) for g, c in
+               [("enrollment", "steelblue"), ("1st semester", "orange"),
+                ("2nd semester", "crimson")]]
     ax.set_xlim(0.45, 1.0)
     ax.set_xlabel("ROC-AUC of the feature alone")
-    ax.legend(loc="lower right")
+    ax.legend(handles=handles, loc="lower right")
     save(fig, "eda_06_single_feature_auc.png")
 
 

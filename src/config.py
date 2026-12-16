@@ -23,7 +23,7 @@ BINARY_TARGET = "dropout"     # 1 = Dropout, 0 = Graduate/Enrolled
 # ---------------------------------------------------------------------------
 CATEGORICAL = [               # nominal codes -> one-hot encoding later
     "Marital Status", "Application mode", "Course", "Previous qualification",
-    "Nacionality", "Mother's qualification", "Father's qualification",
+    "Mother's qualification", "Father's qualification",
     "Mother's occupation", "Father's occupation",
 ]
 BINARY = [                    # already 0/1
@@ -40,6 +40,12 @@ _SEM = ["credited", "enrolled", "evaluations", "approved", "grade",
 SEM1 = [f"Curricular units 1st sem ({s})" for s in _SEM]
 SEM2 = [f"Curricular units 2nd sem ({s})" for s in _SEM]
 
+# Dropped after EDA: "Nacionality" (97.6% one value; same info as "International")
+DROPPED = ["Nacionality"]
+
+# Ambiguous timing (may be recorded after enrollment) -> tested in an ablation
+SUSPECT = ["Tuition fees up to date", "Debtor"]
+
 # Decision is made AT ENROLLMENT -> semester results are not known yet (leakage)
-ENROLLMENT_FEATURES = CATEGORICAL + BINARY + NUMERIC        # 24 features
+ENROLLMENT_FEATURES = CATEGORICAL + BINARY + NUMERIC        # 23 features
 AFTER_SEM1_FEATURES = ENROLLMENT_FEATURES + SEM1            # extra experiment
