@@ -37,3 +37,13 @@ time,experiment,setting,roc_auc,f1,recall,note
 2026-12-18 21:30,E3 grid search,"Random Forest | {'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 5}",0.942,0.8195,24 settings tried
 2026-12-18 21:30,E3 grid search,Logistic Regression | {'C': 0.1},0.8384,0.8215,5 settings tried
 2026-12-18 21:30,E3 grid search,"SVM (RBF) | {'C': 1, 'gamma': 0.01}",0.8497,0.8172,9 settings tried
+2026-12-19 18:56,E4 metrics @ default threshold,Baseline (majority),0.0,0.0,0.0,0.5,0.3213,5685.0,
+2026-12-19 18:56,E4 metrics @ default threshold,KNN,0.7103,0.2243,0.3409,0.7586,0.5982,4514.0,
+2026-12-19 18:56,E4 metrics @ default threshold,Naive Bayes,0.6165,0.5796,0.5975,0.7879,0.6348,2800.0,
+2026-12-19 18:56,E4 metrics @ default threshold,Decision Tree,0.7266,0.4371,0.5459,0.7812,0.681,3387.0,
+2026-12-19 18:56,E4 metrics @ default threshold,Random Forest,0.7893,0.4547,0.577,0.8195,0.7318,3238.0,
+2026-12-19 18:56,E4 metrics @ default threshold,Logistic Regression,0.7642,0.4846,0.5931,0.8211,0.7335,3100.0,
+2026-12-19 18:56,E4 metrics @ default threshold,SVM (RBF),0.8512,0.3571,0.5031,0.8165,0.7294,3726.0,
+2026-12-19 18:56,E4 threshold,Logistic Regression | default 0.50 | t=0.50,0.7642,0.4846,0.5931,3100.0,
+2026-12-19 18:56,E4 threshold,Logistic Regression | max F1 | t=0.30,0.5808,0.7274,0.6458,2147.0,
+2026-12-19 18:56,E4 threshold,Logistic Regression | min cost (5:1) | t=0.20,0.4746,0.8777,0.616,1800.0,
