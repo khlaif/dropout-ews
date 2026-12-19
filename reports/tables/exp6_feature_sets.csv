@@ -1,0 +1,9 @@
+model,feature_set,n_features,roc_auc,pr_auc,recall@0.5,precision@0.5
+Logistic Regression,A enrollment (main),23,0.8211,0.7335,0.4846,0.7642
+Logistic Regression,B no fees/debtor,21,0.768,0.6102,0.3791,0.653
+Logistic Regression,C + 1st semester,29,0.9028,0.8547,0.679,0.8512
+Logistic Regression,D + both semesters (leaky),35,0.9209,0.8803,0.7203,0.875
+Random Forest,A enrollment (main),23,0.8195,0.7318,0.4547,0.7893
+Random Forest,B no fees/debtor,21,0.7647,0.6053,0.3571,0.6767
+Random Forest,C + 1st semester,29,0.8934,0.8427,0.65,0.8436
+Random Forest,D + both semesters (leaky),35,0.9137,0.8694,0.7001,0.8719

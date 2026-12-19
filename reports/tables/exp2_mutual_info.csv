@@ -1,0 +1,93 @@
+column,mutual_info
+Tuition fees up to date,0.0912
+Age at enrollment,0.0561
+Debtor,0.0408
+Scholarship holder,0.0405
+Previous qualification (grade),0.0372
+Application mode_39,0.0278
+Course_9500,0.0255
+Admission grade,0.0234
+Application mode_1,0.0198
+Mother's occupation_7,0.0196
+Gender,0.0172
+Marital Status_1,0.016
+Mother's qualification_34,0.0156
+Application mode_17,0.0145
+Mother's occupation_6,0.0136
+Course_9991,0.0135
+Father's qualification_19,0.0132
+Previous qualification_1,0.0119
+Inflation rate,0.0117
+Previous qualification_19,0.0114
+Father's qualification_2,0.0107
+Course_9238,0.0097
+Father's occupation_4,0.0096
+Father's qualification_34,0.0093
+Course_9556,0.0092
+Application mode_7,0.0078
+Father's qualification_38,0.0068
+Course_9853,0.0066
+Mother's occupation_2,0.0064
+International,0.0059
+Father's occupation_8,0.0054
+Father's occupation_1,0.0053
+Father's occupation_7,0.0043
+Course_9130,0.0041
+Mother's qualification_38,0.0041
+Father's qualification_37,0.004
+Father's occupation_9,0.0035
+Course_171,0.0034
+Father's qualification_1,0.0032
+Mother's occupation_4,0.0032
+Application mode_44,0.0028
+Course_9147,0.0028
+Father's occupation_0,0.0023
+Previous qualification_infrequent_sklearn,0.0021
+Mother's occupation_90,0.0013
+Mother's occupation_3,0.0012
+Application mode_51,0.0012
+Mother's qualification_3,0.0011
+Previous qualification_3,0.0011
+Displaced,0.001
+Course_9254,0.0002
+Mother's occupation_0,0.0002
+Application order,0.0001
+Application mode_18,0.0
+Marital Status_infrequent_sklearn,0.0
+Marital Status_4,0.0
+Application mode_42,0.0
+Application mode_43,0.0
+Marital Status_2,0.0
+Course_9119,0.0
+Course_9773,0.0
+Course_9670,0.0
+Application mode_infrequent_sklearn,0.0
+Course_8014,0.0
+Course_9003,0.0
+Course_9070,0.0
+Course_9085,0.0
+Mother's qualification_infrequent_sklearn,0.0
+Mother's qualification_4,0.0
+Course_infrequent_sklearn,0.0
+Previous qualification_39,0.0
+Mother's qualification_1,0.0
+Father's qualification_3,0.0
+Mother's qualification_2,0.0
+Mother's qualification_19,0.0
+Mother's qualification_37,0.0
+Mother's occupation_5,0.0
+Mother's occupation_1,0.0
+Father's qualification_infrequent_sklearn,0.0
+Father's occupation_6,0.0
+Mother's occupation_infrequent_sklearn,0.0
+Mother's occupation_9,0.0
+Father's occupation_2,0.0
+Father's occupation_3,0.0
+Father's occupation_90,0.0
+Father's occupation_10,0.0
+Father's occupation_5,0.0
+Father's occupation_infrequent_sklearn,0.0
+GDP,0.0
+Unemployment rate,0.0
+Educational special needs,0.0
+Daytime/evening attendance,0.0
