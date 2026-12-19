@@ -1,7 +1,62 @@
 # 📦 HANDOFF: Student Dropout Early-Warning System
 
 > ملف تسليم المشروع بين أعضاء الفريق. اقرأه كامل قبل ما تعدّل أي إشي.
-> الحالة: **حوالي 70% منجز**. كل التجارب الخمس المطلوبة خلصت، وضايل التقييم النهائي والتطبيق والتقرير.
+> الـ branch: `aws` | آخر تحديث: 19-12-2026
+
+---
+
+## 📍 وين وصلنا؟ (الملخص السريع)
+
+### النسبة: حوالي **70%** من المشروع ✅
+
+| بند التقييم (من ملف المشروع) | العلامة | الحالة | الإنجاز |
+|---|---|---|---|
+| Problem and data understanding | 10 | ✅ ضايل الـ data dictionary بس | 90% |
+| Preprocessing and leakage prevention | 10 | ✅ كامل | 100% |
+| Model implementation and correctness | 20 | ✅ 6 موديلات، وBaseline، وKNN من الصفر متحقق منه، وTuning | 100% |
+| Controlled experiments and evaluation | 20 | ✅ التجارب الخمس كلها خلصت، وضايل التقييم النهائي على الـ test | 85% |
+| Interpretation and error analysis | 10 | 🟡 التفسير موجود بهاد الملف، وضايل error analysis على الـ test | 50% |
+| Code and reproducibility | 5 | ✅ SEED، وPipeline، وGit، وexperiment log | 90% |
+| Working application | 5 | ⬜ ما بلشنا | 0% |
+| Individual practical defense | 20 | 🟡 الأسئلة المتوقعة بالقسم 6، والكل لازم يراجع | — |
+
+### ✅ اللي خلص
+- [x] تعريف المشكلة: المستخدم، القرار، توقيت القرار، تكلفة الأخطاء 5:1
+- [x] تنزيل الداتا (4424 طالب) وتحويل الهدف لـ binary
+- [x] Train/Test split ثابت (80/20، stratified)، و**الـ test ما انلمس**
+- [x] EDA كامل على الـ train: 6 رسومات و3 جداول
+- [x] اكتشاف الـ leakage وإثباته بالأرقام، وحذف 12 عمود
+- [x] Preprocessing pipeline: imputation، one-hot، scaling، وكله جوّا الـ CV
+- [x] مقارنة Baseline و6 موديلات بـ 5-fold CV
+- [x] **KNN من الصفر بـ NumPy**: تطابق 100% مع sklearn، ومعه مثال يدوي
+- [x] **التجربة 1**: raw مقابل scaled
+- [x] **التجربة 2**: feature selection وPCA
+- [x] **التجربة 3**: tuning ومنحنيات underfitting وoverfitting
+- [x] **التجربة 4**: المقاييس، والـ confusion matrices، واختيار threshold = 0.20
+- [x] **التجربة 5**: robustness (missing، noise، shift، فئات) مع failure cases
+- [x] **تجربة إضافية 6**: مجموعات الـ features (`Tuition`، الفصل الأول، الـ leakage)
+- [x] Experiment log تلقائي (`reports/experiment_log.csv`)
+- [x] **القرار النهائي**: Logistic Regression (C=0.1) مع threshold = 0.20
+
+### ⏳ اللي ضايل (بالترتيب)
+
+| # | المهمة | الملف | الأولوية | وقت تقريبي |
+|---|---|---|---|---|
+| 1 | **التقييم النهائي على الـ test** + calibration + حفظ الموديل | `src/final_eval.py` (جديد) | 🔴 عالية، كل الباقي بيعتمد عليها | 1–2 ساعة |
+| 2 | **Error analysis**: FN وFP، معاملات LR، أمثلة | `src/error_analysis.py` (جديد) | 🔴 عالية | 1–2 ساعة |
+| 3 | **تطبيق Streamlit** | `app/app.py` (جديد) | 🟠 متوسطة | 2–3 ساعات |
+| 4 | **Data dictionary** | `docs/data_dictionary.md` (جديد) | 🟡 سهلة | 30–45 دقيقة |
+| 5 | **التقرير** (6 لـ 10 صفحات) | `reports/report.docx` أو pdf | 🔴 عالية | 4–6 ساعات |
+| 6 | تحديث `README.md`، وبيان المساهمة، والإفصاح عن الـ AI | `README.md` | 🟡 سهلة | 30 دقيقة |
+| 7 | **التحضير للمناقشة**: لازم الاثنين يشغّلوا ويعدّلوا الكود بإيدهم | القسم 6 | 🔴 عالية | مستمر |
+
+**التفاصيل الكاملة لكل مهمة بالقسم 5 تحت ⬇️**
+
+### 🧭 كيف تبلش (للشريك)
+1. اعمل `clone` للـ branch `aws`، وجهّز الـ venv (القسم 2).
+2. شغّل السكربتات من 1 لـ 11 بالترتيب، وتأكد إنه النتائج نفس الأرقام بالقسم 4.
+3. اقرأ القسم 3 (القرارات) والقسم 4 (النتائج). **لازم تكون فاهمهم قبل ما تكتب التقرير.**
+4. ابلش بالمهمة 1، واعمل commit باسمك بعد كل مهمة.
 
 ---
 
