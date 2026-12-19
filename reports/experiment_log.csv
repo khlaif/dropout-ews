@@ -1,0 +1,39 @@
+time,experiment,setting,roc_auc,f1,recall,note
+2026-12-18 21:29,E1 scaling,KNN (k=5) | raw,0.6391,0.4289,0.3562,
+2026-12-18 21:29,E1 scaling,KNN (k=5) | scaled,0.7027,0.4654,0.3693,
+2026-12-18 21:29,E1 scaling,SVM (RBF) | raw,0.7192,0.0,0.0,
+2026-12-18 21:29,E1 scaling,SVM (RBF) | scaled,0.8135,0.5777,0.4503,
+2026-12-18 21:29,E1 scaling,Logistic Regression | raw,0.8212,0.6076,0.5145,
+2026-12-18 21:29,E1 scaling,Logistic Regression | scaled,0.8212,0.608,0.5154,
+2026-12-18 21:29,E1 scaling,Decision Tree (control) | raw,0.7632,0.5173,0.3931,
+2026-12-18 21:29,E1 scaling,Decision Tree (control) | scaled,0.7632,0.5173,0.3931,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=1,1.0,0.6088,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=3,0.911,0.6782,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=5,0.8772,0.7027,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=11,0.8342,0.7354,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=21,0.809,0.7476,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=31,0.798,0.7555,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=51,0.7844,0.7569,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=75,0.7722,0.7516,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=101,0.7675,0.7524,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=151,0.7617,0.7526,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=251,0.7558,0.7473,
+2026-12-18 21:29,E3 validation curve,KNN: effect of k | n_neighbors=501,0.7473,0.744,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=1,0.6464,0.6464,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=2,0.7315,0.729,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=3,0.769,0.7622,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=4,0.7896,0.7717,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=5,0.8086,0.7632,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=6,0.8248,0.7588,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=8,0.8644,0.7419,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=10,0.9049,0.7186,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=12,0.9416,0.7013,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=15,0.9767,0.684,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=20,0.9978,0.6623,
+2026-12-18 21:29,E3 validation curve,Decision Tree: effect of max_depth | max_depth=None,1.0,0.6557,
+2026-12-18 21:29,E3 grid search,"KNN | {'n_neighbors': 51, 'weights': 'distance'}",1.0,0.7589,12 settings tried
+2026-12-18 21:29,E3 grid search,Naive Bayes | {'var_smoothing': 0.01},0.7984,0.7877,5 settings tried
+2026-12-18 21:29,E3 grid search,"Decision Tree | {'max_depth': 5, 'min_samples_leaf': 30}",0.7993,0.7804,24 settings tried
+2026-12-18 21:30,E3 grid search,"Random Forest | {'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 5}",0.942,0.8195,24 settings tried
+2026-12-18 21:30,E3 grid search,Logistic Regression | {'C': 0.1},0.8384,0.8215,5 settings tried
+2026-12-18 21:30,E3 grid search,"SVM (RBF) | {'C': 1, 'gamma': 0.01}",0.8497,0.8172,9 settings tried
