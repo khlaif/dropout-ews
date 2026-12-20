@@ -37,7 +37,7 @@ _None found._
 
 ## Student Dropout Early-Warning System — قواعد ثابتة لكل جلسة
 
-المرجع الكامل: `HANDOFF.md` (اقرأه أول كل جلسة). الفرع: `aws`.
+المرجع الكامل: `HANDOFF.md` (اقرأه أول كل جلسة). **الفرع: `emad`**: اشتغل واعمل push عليه بس. ممنوع تعمل push على `aws` أو `main`، والدمج على `aws` بيكون بـ Pull Request.
 
 ### 🔒 قواعد ما بتنكسر (من HANDOFF القسم 2 + اللي صار بعدها)
 1. **ممنوع فتح أو قراءة `data/processed/test.csv` بأي طريقة** (ولا `cat` ولا `head` ولا hash ولا pandas)، **باستثناء `src/error_analysis.py`، اللي بيقرأ الـ features فقط ويعتمد على `test_predictions.csv`**. وحتى بهاد الاستثناء: ما في أي تقييم جديد، وما في أي قرار للموديل أو الـ threshold مبني عليه.
