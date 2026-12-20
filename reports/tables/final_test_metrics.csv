@@ -1,0 +1,5 @@
+model,precision,recall,f1,roc_auc,pr_auc,TP,FP,FN,TN,cost,alert_rate
+Logistic Regression (t=0.2),0.4786,0.8662,0.6165,0.8407,0.7523,246,268,38,333,458,0.5808
+Logistic Regression (t=0.5),0.7957,0.5211,0.6298,0.8407,0.7523,148,38,136,563,718,0.2102
+Baseline (majority),0.0,0.0,0.0,0.5,0.3209,0,0,284,601,1420,0.0
+Reference: alert everyone,0.3209,1.0,0.4859,0.5,0.3209,284,601,0,0,601,1.0

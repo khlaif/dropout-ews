@@ -1,0 +1,10 @@
+metric,cv_oof_train,test,diff (test - cv)
+ROC-AUC,0.8211,0.8407,0.0196
+PR-AUC,0.7335,0.7523,0.0188
+precision,0.4746,0.4786,0.004
+recall,0.8777,0.8662,-0.0115
+F1,0.616,0.6165,0.0005
+alert rate,0.5942,0.5808,-0.0134
+FN per 100 students,3.9277,4.2938,0.3661
+FP per 100 students,31.2235,30.2825,-0.941
+cost per student,0.5086,0.5175,0.0089

@@ -5,3 +5,5 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 models/*.joblib
+.venv-wsl/
+.claude/
