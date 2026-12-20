@@ -9,6 +9,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 
 from config import SEED, ENROLLMENT_FEATURES
+from experiment_log import log
 from preprocessing import build_preprocessor, load_train
 
 
@@ -65,7 +66,11 @@ def toy_example():
     query = np.array([3, 3])
     print("Training points:", X.tolist(), "labels:", y.tolist())
     print("Query point:", query.tolist(), "| k = 3")
-    KNNScratch(k=3).fit(X, y).explain(query)
+    knn = KNNScratch(k=3).fit(X, y)
+    knn.explain(query)
+    p = knn.predict_proba([query])[0, 1]
+    log("KNN scratch", "toy example | query (3,3), k=3",
+        {"p_dropout": p, "prediction": knn.predict([query])[0]})
 
 
 def verify_against_sklearn(k=5):
@@ -95,6 +100,11 @@ def verify_against_sklearn(k=5):
     for name, yh, p in [("scratch", yhat_ours, p_ours), ("sklearn", yhat_lib, p_lib)]:
         print(f"{name:12s}{accuracy_score(y_val, yh):>10.4f}"
               f"{f1_score(y_val, yh):>8.4f}{roc_auc_score(y_val, p):>9.4f}")
+    log("KNN scratch", f"vs sklearn | k={k}, validation split of train",
+        {"agreement": agree, "n_different": n_diff, "n_validation": len(y_val),
+         "max_prob_diff": np.abs(p_ours - p_lib).max(),
+         "auc_scratch": roc_auc_score(y_val, p_ours),
+         "auc_sklearn": roc_auc_score(y_val, p_lib)})
     if n_diff:
         print("\nNote: differences come from TIES in distance (two training points"
               " at exactly the same distance); each library breaks ties in its own order.")

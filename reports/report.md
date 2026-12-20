@@ -56,7 +56,7 @@ Two kept columns are uncertain: `Tuition fees up to date` and `Debtor`. We do no
 
 **Models.** We compared a majority-class baseline with six classifiers: k-nearest neighbours (KNN), Gaussian Naive Bayes, a decision tree, a random forest, logistic regression (LR), and an RBF support vector machine (SVM). With default settings, LR had the highest ROC-AUC (0.821), followed by the random forest (0.818) and the SVM (0.813). The default decision tree reached 1.000 on the training folds but only 0.656 on validation, which is a clear case of overfitting.
 
-**KNN from scratch.** We implemented KNN with NumPy (Euclidean distance, sort, the k nearest, majority vote) and checked it against scikit-learn's `KNeighborsClassifier` on the same validation split. Both gave identical predictions (`src/knn_scratch.py`).
+**KNN from scratch.** We implemented KNN with NumPy (Euclidean distance, sort, the k nearest, majority vote) and checked it against scikit-learn's `KNeighborsClassifier` (k = 5) on a validation split of the training set (708 students). The two agreed on 100% of the predictions, and the largest difference in predicted probability was 0.0000. Both reached the same ROC-AUC (0.719). A small example can be checked by hand: five points, the query (3, 3) and k = 3. Two of the three nearest neighbours are dropouts, so the model predicts dropout with probability 0.67 (`src/knn_scratch.py`).
 
 ## 5. Experiments
 
@@ -241,7 +241,7 @@ The same patterns appeared in the validation data (Experiment 5), which shows th
 
 ## Appendix A: Experiment log
 
-Every experiment appends its settings and results to `reports/experiment_log.csv`, including failures (for example the crash without imputation in Experiment 5). The code, the run order and the fixed seed are documented in `README.md`.
+Every experiment appends its settings and results to `reports/experiment_log.csv`, including failures (for example the crash without imputation in Experiment 5). The log has one row per result, with the columns `timestamp, experiment, setting, metric, value`. A free-text note is a row with `metric = note`. An earlier version of the logger wrote a file that could not be parsed. That file is kept unchanged as `reports/experiment_log_legacy.csv`, and `src/migrate_experiment_log.py` converted it without losing any value (857 values and 28 notes). The code, the run order and the fixed seed are documented in `README.md`.
 
 ## Appendix B: AI assistance disclosure
 
@@ -253,7 +253,7 @@ An AI assistant (Claude) was used to help plan the project, write parts of the c
 
 ## Appendix C: Source of every number
 
-All paths are relative to the repository root. "Row" means a data row of the CSV. "Line" means the physical line number in `reports/experiment_log.csv`, where the header is line 1. "Derived" means a sum or ratio of the listed values.
+All paths are relative to the repository root. "Row" means a data row of the CSV. Log references give `experiment / setting / metric` in `reports/experiment_log.csv` (long format). Some entries were logged twice (the original run and a re-run under WSL). The two runs agree on 471 of 480 numeric entries. The other 9 differ only in the fourth decimal (at most 0.0003, mostly KNN), which does not change any number in this report. "Derived" means a sum or ratio of the listed values.
 
 | Section | Number(s) in the report | Source |
 |---|---|---|
@@ -269,17 +269,18 @@ All paths are relative to the repository root. "Row" means a data row of the CSV
 | 3 | 0.853, 0.666 | `reports/tables/eda_single_feature_auc.csv`, rows `Curricular units 2nd sem (approved)`, `Age at enrollment` |
 | 3 | 97.6% (Nacionality) | `docs/data_dictionary.md`, summary ‡ |
 | 3, T1 | 0.821/0.734, 0.768/0.610, 0.903/0.855, 0.921/0.880; 23/21/29/35 | `reports/tables/exp6_feature_sets.csv`, Logistic Regression rows A–D (`roc_auc`, `pr_auc`, `n_features`) |
+| 4 | 708; 100%; 0.0000; 0.719; 0.67 (k = 5; toy k = 3) | `reports/experiment_log.csv`: `KNN scratch / vs sklearn \| k=5, validation split of train /` `n_validation`, `agreement`, `max_prob_diff`, `auc_scratch` = `auc_sklearn`; `KNN scratch / toy example \| query (3,3), k=3 / p_dropout` |
 | 4 | 0.821, 0.818, 0.813, 1.000 / 0.656 | `reports/tables/models_cv_comparison.csv` (`val_roc_auc`; Decision Tree `train_roc_auc`, `val_roc_auc`) |
 | 5.1 | 0.719 → 0.813 (SVM), 0.639 → 0.703 (KNN), 0.763, 0.821 | `reports/tables/exp1_scaling.csv`, `roc_auc` (raw / scaled rows) |
 | 5.2 | All values in the table | `reports/tables/exp2_features.csv` (`auc` for `all`, `select` 50/30/10, `pca` 50/10) |
 | 5.2 | 0.091, 0.056, 0.041, 0.041 | `reports/tables/exp2_mutual_info.csv`, top 4 rows |
-| 5.3 | 0.646/0.646, 0.772, 1.000/0.656 (tree) | `reports/experiment_log.csv`, lines 22, 25, 33 (`E3 validation curve`; train, validation) |
-| 5.3 | 1.000/0.609, 0.757, 0.747/0.744 (KNN) | `reports/experiment_log.csv`, lines 10, 16, 21 |
+| 5.3 | 0.646/0.646, 0.772, 1.000/0.656 (tree) | `reports/experiment_log.csv`: `E3 validation curve / Decision Tree: effect of max_depth \| max_depth=1`, `=4`, `=None` / `train_auc`, `val_auc` |
+| 5.3 | 1.000/0.609, 0.757, 0.747/0.744 (KNN) | `reports/experiment_log.csv`: `E3 validation curve / KNN: effect of k \| n_neighbors=1`, `=51`, `=501` / `train_auc`, `val_auc` |
 | 5.3, T2 | All values in Table 2 | `reports/tables/exp3_tuned_models.csv` (`val_auc`, `val_auc_std`, `train_auc`, `best_params`) |
 | 5.4, T3 | All values in Table 3 | `reports/tables/exp4_threshold_scan.csv`, rows `threshold` = 0.5, 0.3, 0.2 |
 | 5.4 | 0.53, 0.30, 0.25, 0.20, 0.09 | Derived from `exp4_threshold_scan.csv`: threshold minimising r·FN + FP for r = 1, 2, 3, 5, 10 |
 | 5.5 | 708; 0.831, 0.886, 57.5% | `reports/tables/exp5_robustness.csv`, row `clean` (`n`, `auc`, `recall`, `alert_rate`) |
-| 5.5 | crash (`ValueError`) | `reports/experiment_log.csv`, line 75 |
+| 5.5 | crash (`ValueError`) | `reports/experiment_log.csv`: `E5 robustness / missing 5% \| no imputer / note` |
 | 5.5 | 0.820, 0.774, 0.710; recall 0.551; mean score 0.320 → 0.212 | `exp5_robustness.csv`, rows `missing values` 10%/30%/50% (`auc`, `recall`, `mean_prob`) and `clean` (`mean_prob`) |
 | 5.5 | 0.829, 0.790 | `exp5_robustness.csv`, rows `noise` 0.5 / 2.0 × std |
 | 5.5 | 0.831, 57.5% → 67.5%; 0.770 | `exp5_robustness.csv`, rows `unemployment +5`, `everyone pays fees` |
@@ -287,7 +288,7 @@ All paths are relative to the repository root. "Row" means a data row of the CSV
 | 7, T4 | All values in Table 4; 58.1% | `reports/tables/final_test_metrics.csv` (all four rows; `alert_rate`) |
 | 7 | 0.841 vs 0.821; 0.479 vs 0.475; 0.866 vs 0.878; 0.518 vs 0.509 | `reports/tables/final_test_vs_cv.csv` (`test`, `cv_oof_train`) |
 | 7 | [0.812, 0.868], 2,000 resamples | `reports/tables/final_bootstrap_ci.csv`, row `roc_auc` (`src/bootstrap_ci.py`) |
-| 7 | Brier 0.142, no-skill 0.218 | `reports/experiment_log.csv`, line 107 (`FINAL test`, calibration) |
+| 7 | Brier 0.142, no-skill 0.218 | `reports/experiment_log.csv`: `FINAL test / Logistic Regression \| calibration / brier`, `brier_no_skill` |
 | 7 | Mean score 0.329 | Derived: mean of `score` in `reports/test_predictions.csv` |
 | 7 | 0.244 / 0.194, 0.345 / 0.310, 0.666 / 0.788, n = 33 | `reports/tables/final_calibration_bins.csv`, rows 3, 4, 7 |
 | 8 | −2.07, −0.91, +0.65, +0.53 | `reports/tables/error_lr_coefficients.csv` (`coef`) |
@@ -296,7 +297,7 @@ All paths are relative to the repository root. "Row" means a data row of the CSV
 | 8 | 0.82 → 0.90 | `reports/tables/exp6_feature_sets.csv`, LR rows A and C |
 | 8, T5 | 72% / 33%, 81% / 37%, all Table 5 values | `reports/tables/error_subgroups_test_vs_exp5.csv` (`test_n`, `test_true_rate`, `test_alert_rate`, `test_fpr`, `test_recall`, `exp5_recall`) |
 | 8 | Table "Experiment 8"; 40 → 21 points | `reports/tables/exp8_no_gender.csv` (`roc_auc`, `cost`, `female_fpr`, `male_fpr`, `fpr_gap_male_minus_female`, `female_recall`, `male_recall`) |
-| 8 | −0.004 ± 0.005 | `reports/experiment_log.csv`, line 245 (`E8`, paired AUC difference) |
+| 8 | −0.004 ± 0.005 | `reports/experiment_log.csv`: `E8 no gender (CV) / paired AUC difference (without - with) / mean`, `std` |
 | 9 | 0.821 → 0.768 | `exp6_feature_sets.csv`, LR rows A and B |
 | 9 | 9–10 distinct values | `docs/data_dictionary.md` (computed on `train.csv`) ‡ |
 | 9 | 57.5% → 67.5%; 58%; 72%/33%, 81%/37%, 0.414 | `exp5_robustness.csv`; `final_test_metrics.csv`; `error_subgroups_test_vs_exp5.csv` |

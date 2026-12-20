@@ -103,7 +103,8 @@ dropout-ews/
 │   └── data_dictionary.md      # every column: description, role, processing
 ├── models/                     # final_model.joblib (local only, not in git)
 ├── reports/
-│   ├── experiment_log.csv      # every experiment run, appended automatically
+│   ├── experiment_log.csv      # every result, long format: timestamp, experiment, setting, metric, value
+│   ├── experiment_log_legacy.csv  # old unparseable log, kept unchanged (converted by src/migrate_experiment_log.py)
 │   ├── test_predictions.csv    # saved test predictions (row, y_true, score, prediction)
 │   ├── error_groups.csv        # profiles of TP / FN / FP / TN
 │   ├── error_analysis_paragraph_ar.md
