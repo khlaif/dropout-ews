@@ -40,7 +40,7 @@ _None found._
 المرجع الكامل: `HANDOFF.md` (اقرأه أول كل جلسة). الفرع: `aws`.
 
 ### 🔒 قواعد ما بتنكسر (من HANDOFF القسم 2 + اللي صار بعدها)
-1. **ممنوع فتح أو قراءة `data/processed/test.csv` بأي طريقة** (ولا `cat` ولا `head` ولا hash ولا pandas).
+1. **ممنوع فتح أو قراءة `data/processed/test.csv` بأي طريقة** (ولا `cat` ولا `head` ولا hash ولا pandas)، **باستثناء `src/error_analysis.py`، اللي بيقرأ الـ features فقط ويعتمد على `test_predictions.csv`**. وحتى بهاد الاستثناء: ما في أي تقييم جديد، وما في أي قرار للموديل أو الـ threshold مبني عليه.
 2. **`src/final_eval.py` انشغّل مرة وحدة بتاريخ 2026-12-20، وممنوع يتشغّل مرة ثانية** (حتى مع `--force`). أي مرحلة جاية (error analysis، التطبيق، التقرير) بتستخدم:
    - `reports/test_predictions.csv` (`row` و`y_true` و`score` و`prediction`، و`row` هو رقم الصف بـ test.csv)
    - `reports/tables/final_*.csv`، و`models/final_model.joblib`، أو `build_final_model()` من `src/final_model.py`

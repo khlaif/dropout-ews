@@ -1,0 +1,23 @@
+row,kind,score,feature,w_x_z,w_x_(z-mean)
+709,FN,0.0483,Scholarship holder,-0.9096,-0.6865
+709,FN,0.0483,Course = Nursing,-0.6342,-0.5251
+709,FN,0.0483,Tuition fees up to date,-2.0722,-0.2424
+709,FN,0.0483,Application mode = 1st phase - general contingent,-0.3573,-0.2176
+709,FN,0.0483,Gender,0.0,-0.1845
+709,FN,0.0483,Father's occupation = Administrative staff,0.1445,0.1313
+709,FN,0.0483,Marital Status = single,0.227,0.0253
+709,FN,0.0483,Daytime/evening attendance,0.1758,0.0192
+284,FN,0.056,Scholarship holder,-0.9096,-0.6865
+284,FN,0.056,Course = Social Service,-0.397,-0.3649
+284,FN,0.056,Tuition fees up to date,-2.0722,-0.2424
+284,FN,0.056,Mother's occupation = Unskilled Workers,-0.3392,-0.2185
+284,FN,0.056,Application mode = 1st phase - general contingent,-0.3573,-0.2176
+284,FN,0.056,Unemployment rate,0.1868,0.1868
+284,FN,0.056,Marital Status = single,0.227,0.0253
+808,FP,0.9467,Tuition fees up to date,-0.0,1.8298
+808,FP,0.9467,Debtor,0.6508,0.5749
+808,FP,0.9467,Course = Basic Education,0.5238,0.5008
+808,FP,0.9467,Application mode = Over 23 years old,0.5401,0.4455
+808,FP,0.9467,Admission grade,0.252,0.252
+808,FP,0.9467,Age at enrollment,0.2449,0.2449
+808,FP,0.9467,Mother's occupation = Unskilled Workers,-0.3392,-0.2185

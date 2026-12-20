@@ -1,0 +1,5 @@
+group,n,mean_score,mean_age,pct_age_25_plus,pct_scholarship,pct_fees_up_to_date,pct_debtor,pct_male,pct_evening,mean_admission_grade,top_course,top_course_share
+TP,246,0.6102,27.9634,0.5163,0.0488,0.6016,0.2114,0.5528,0.1707,123.45,Management (evening attendance),0.1098
+FN,38,0.146,20.8684,0.1053,0.4474,1.0,0.0,0.2632,0.0263,130.0026,Nursing,0.2632
+FP,268,0.3638,24.0933,0.3097,0.0896,0.9403,0.0896,0.4701,0.1567,126.5131,Management,0.1381
+TN,333,0.1141,20.1682,0.0571,0.5345,1.0,0.042,0.1471,0.036,129.5276,Nursing,0.3333
