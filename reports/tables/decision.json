@@ -1,0 +1,6 @@
+{
+  "model": "Logistic Regression",
+  "threshold": 0.2,
+  "cost_fn": 5,
+  "cost_fp": 1
+}

@@ -1,0 +1,36 @@
+feature,group,single_feature_auc
+Curricular units 2nd sem (approved),2nd semester,0.853
+Curricular units 1st sem (approved),1st semester,0.816
+Curricular units 2nd sem (grade),2nd semester,0.805
+Curricular units 1st sem (grade),1st semester,0.768
+Age at enrollment,enrollment,0.666
+Application mode,enrollment,0.665
+Course,enrollment,0.658
+Tuition fees up to date,enrollment,0.646
+Scholarship holder,enrollment,0.613
+Curricular units 2nd sem (enrolled),2nd semester,0.611
+Curricular units 1st sem (enrolled),1st semester,0.606
+Gender,enrollment,0.603
+Mother's qualification,enrollment,0.592
+Father's qualification,enrollment,0.59
+Debtor,enrollment,0.582
+Father's occupation,enrollment,0.581
+Mother's occupation,enrollment,0.577
+Curricular units 2nd sem (evaluations),2nd semester,0.569
+Previous qualification,enrollment,0.561
+Displaced,enrollment,0.559
+Admission grade,enrollment,0.555
+Previous qualification (grade),enrollment,0.541
+Application order,enrollment,0.539
+Curricular units 1st sem (evaluations),1st semester,0.535
+Marital Status,enrollment,0.534
+GDP,enrollment,0.532
+Daytime/evening attendance,enrollment,0.526
+Curricular units 2nd sem (without evaluations),2nd semester,0.52
+Inflation rate,enrollment,0.517
+Curricular units 1st sem (without evaluations),1st semester,0.517
+Curricular units 2nd sem (credited),2nd semester,0.51
+Curricular units 1st sem (credited),1st semester,0.508
+International,enrollment,0.502
+Unemployment rate,enrollment,0.502
+Educational special needs,enrollment,0.501
