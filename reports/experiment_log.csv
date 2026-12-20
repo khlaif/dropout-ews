@@ -276,3 +276,7 @@ time,experiment,setting,roc_auc,f1,recall,note
 2026-12-20 02:33,E7 error analysis (test),sub-group gender = 1,321.0,0.4548,0.8162,0.72,0.9315,0.5191,0.8136,
 2026-12-20 02:33,E7 error analysis (test),sub-group scholarship,231.0,0.1255,0.1558,0.1188,0.4138,0.3333,0.7922,
 2026-12-20 02:33,E7 error analysis (test),sub-group evening classes,97.0,0.4433,0.866,0.7778,0.9767,0.5,0.817,
+2026-12-20 03:02,FINAL bootstrap CI,roc_auc,0.8407,0.8116,0.8676,
+2026-12-20 03:02,FINAL bootstrap CI,pr_auc,0.7523,0.7007,0.7982,
+2026-12-20 03:02,FINAL bootstrap CI,recall,0.8662,0.8253,0.9039,
+2026-12-20 03:02,FINAL bootstrap CI,cost_per_student,0.5175,0.4508,0.5865,
