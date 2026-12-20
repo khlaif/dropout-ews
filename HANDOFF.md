@@ -113,7 +113,7 @@ pip install -r requirements.txt
 | القرار | السبب | الدليل |
 |---|---|---|
 | **حذف الـ 12 عمود تبع الفصلين** | **Leakage**: مش معروفة وقت التسجيل | عمود `2nd sem approved` لحاله AUC = **0.853**، وأحسن عمود وقت التسجيل 0.666 (`eda_06`) |
-| **حذف `Nacionality`** | 97.6% قيمة وحدة، ومعلومته موجودة بـ `International` | `eda_categorical_summary.csv` |
+| **حذف `Nacionality`** | **مكرر مع `International`** (وشبه ثابت 97.6%). التكرار هو السبب الأساسي | `docs/data_dictionary.md` |
 | **تجميع الفئات النادرة (< 1%)** بـ "infrequent" | بعض الأعمدة فيها 43 فئة، 31 منها نادرة | `OneHotEncoder(min_frequency=0.01)` |
 | **One-Hot للأعمدة الفئوية** | `Course = 9254` كود مش رقم، وما إله ترتيب | `CATEGORICAL` بـ `config.py` |
 | **الإبقاء على الـ outliers** | قيم حقيقية: طلاب كبار بالعمر، وعلامات ضمن مقياس 0 لـ 200. والعمر أقوى feature | `eda_outliers.csv` |
@@ -123,7 +123,7 @@ pip install -r requirements.txt
 | **Threshold = 0.20** | أقل تكلفة (5·FN + FP) على الـ validation | التجربة 4 |
 | **Imputation بالـ pipeline** | بدونه الموديل **بيكرش** على أول قيمة ناقصة | التجربة 5 |
 
-**المجموعة النهائية**: 23 feature (9 categorical، 8 binary، 7 numeric)، بتصير 92 عمود بعد الـ one-hot.
+**المجموعة النهائية**: 23 feature (8 categorical، 8 binary، 7 numeric)، بتصير 92 عمود بعد الـ one-hot.
 
 ---
 
@@ -205,7 +205,7 @@ pip install -r requirements.txt
 
 **تحليل الـ failure cases:**
 1. **القيم الناقصة بتسحب التنبؤ لـ "آمن"**: الـ imputation بيعبّي بقيمة "طالب عادي"، فمتوسط الاحتمال بينزل من 0.32 لـ 0.21، والـ recall بينهار. يعني **طالب بياناته ناقصة بيطلع آمن أكثر من الحقيقة**، وهاد خطر بنظام إنذار مبكر.
-2. **الـ macro features** (البطالة، التضخم، الـ GDP) فيها 10 قيم بس (سنوات التسجيل). تغييرها بيغيّر الإنذارات بدون سبب حقيقي.
+2. **الـ macro features** (البطالة، التضخم، الـ GDP) فيها 9 لـ 10 قيم بس بالـ train (البطالة 10، والتضخم 9، والـ GDP 10، حسب سنوات التسجيل). تغييرها بيغيّر الإنذارات بدون سبب حقيقي.
 
 **الفئات:**
 | الفئة | n | الترك الفعلي | نسبة الإنذارات | Recall | AUC |
@@ -271,7 +271,7 @@ pip install -r requirements.txt
 | 6. اختيار الموديل والـ threshold | ليش LR، وليش 0.20 | `exp4_*` |
 | 7. النتيجة النهائية على الـ test | | المهمة 1 |
 | 8. Error analysis والعدالة | FN وFP، والفئات | المهمة 2، `exp5` |
-| 9. الحدود | Enrolled=0، توقيت `Tuition`، الـ macro features، العدالة، داتا من بلد واحد (البرتغال) | |
+| 9. الحدود | Enrolled=0، توقيت `Tuition`، الـ macro features، العدالة، داتا من بلد واحد (البرتغال). **ملاحظة:** `Educational special needs` انترك رغم إنه 98.8% قيمة وحدة وAUC تبعه 0.501، يعني ما بيضيف إشي، بس ما بيضر | `docs/data_dictionary.md` |
 | ملحق | Experiment log، والإفصاح عن الـ AI | `experiment_log.csv` |
 
 ### المهمة 6: التسليم
