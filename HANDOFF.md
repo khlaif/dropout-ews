@@ -1,23 +1,25 @@
 # 📦 HANDOFF: Student Dropout Early-Warning System
 
 > ملف تسليم المشروع بين أعضاء الفريق. اقرأه كامل قبل ما تعدّل أي إشي.
-> الـ branch: `aws` | آخر تحديث: 19-12-2026
+> الـ branch: `emad` (شغل عماد) | آخر تحديث: 20-12-2026
+> 🔀 **الدمج على `aws` بيكون عن طريق Pull Request من `emad`**، مش push مباشر.
 
 ---
 
 ## 📍 وين وصلنا؟ (الملخص السريع)
 
-### النسبة: حوالي **70%** من المشروع ✅
+### النسبة: حوالي **90%** من المشروع ✅
+الشغل التقني كله خلص. ضايل التقرير (فيه مسودة)، وبيان المساهمة، والإفصاح عن الـ AI، والتحضير للمناقشة.
 
 | بند التقييم (من ملف المشروع) | العلامة | الحالة | الإنجاز |
 |---|---|---|---|
-| Problem and data understanding | 10 | ✅ ضايل الـ data dictionary بس | 90% |
+| Problem and data understanding | 10 | ✅ كامل، ومعه `docs/data_dictionary.md` | 100% |
 | Preprocessing and leakage prevention | 10 | ✅ كامل | 100% |
 | Model implementation and correctness | 20 | ✅ 6 موديلات، وBaseline، وKNN من الصفر متحقق منه، وTuning | 100% |
-| Controlled experiments and evaluation | 20 | ✅ التجارب الخمس كلها خلصت، وضايل التقييم النهائي على الـ test | 85% |
-| Interpretation and error analysis | 10 | 🟡 التفسير موجود بهاد الملف، وضايل error analysis على الـ test | 50% |
-| Code and reproducibility | 5 | ✅ SEED، وPipeline، وGit، وexperiment log | 90% |
-| Working application | 5 | ⬜ ما بلشنا | 0% |
+| Controlled experiments and evaluation | 20 | ✅ التجارب 1–6 و8، والتقييم النهائي على الـ test (مرة وحدة) | 100% |
+| Interpretation and error analysis | 10 | ✅ error analysis وعدالة على الـ test، ولازم ينكتبوا بالتقرير | 90% |
+| Code and reproducibility | 5 | ✅ SEED، وPipeline، ونسخ مثبتة، وREADME متجرّب على clone جديد | 100% |
+| Working application | 5 | ✅ `app/app.py` (Streamlit) | 100% |
 | Individual practical defense | 20 | 🟡 الأسئلة المتوقعة بالقسم 6، والكل لازم يراجع | — |
 
 ### ✅ اللي خلص
@@ -37,26 +39,30 @@
 - [x] **تجربة إضافية 6**: مجموعات الـ features (`Tuition`، الفصل الأول، الـ leakage)
 - [x] Experiment log تلقائي (`reports/experiment_log.csv`)
 - [x] **القرار النهائي**: Logistic Regression (C=0.1) مع threshold = 0.20
+- [x] **المهمة 1: التقييم النهائي على الـ test** (`src/final_eval.py`، انشغّل **مرة وحدة** بتاريخ 2026-12-20): ROC-AUC 0.841، وRecall 0.866، والتكلفة 458 مقابل 1420 للـ Baseline. والـ calibration وBrier 0.142، والتنبؤات محفوظة بـ `reports/test_predictions.csv`
+- [x] `build_final_model()` (`src/final_model.py`): بيعيد بناء الموديل من `train.csv`، وهو مطابق 100% لـ `final_model.joblib`
+- [x] **المهمة 2: Error analysis** (`src/error_analysis.py`): الـ FN والـ FP، والمعاملات، و3 طلاب بطريقتين (w×z وw×(z−mean))، والفئات على الـ test. والفقرة العربية بـ `reports/error_analysis_paragraph_ar.md`
+- [x] **تجربة إضافية 8** (`src/exp8_no_gender.py`): بدون `Gender`، الـ AUC من 0.821 لـ 0.817، والفرق بالـ FPR بين الجنسين من 0.40 لـ 0.21
+- [x] **المهمة 3: تطبيق Streamlit** (`app/app.py`)، ومعه التحذيرات
+- [x] **المهمة 4: Data dictionary** (`docs/data_dictionary.md`)
+- [x] **المهمة 6: `README.md`**: الإعداد على WSL، وترتيب التشغيل، والنتائج. وكل أمر انجرّب على clone جديد
+- [x] البيئة: WSL مع `.venv-wsl`، والنسخ مثبتة (numpy 2.5.5، pandas 3.1.2، scikit-learn 1.10.0)، و`core.autocrlf=true`
 
 ### ⏳ اللي ضايل (بالترتيب)
 
-| # | المهمة | الملف | الأولوية | وقت تقريبي |
-|---|---|---|---|---|
-| 1 | **التقييم النهائي على الـ test** + calibration + حفظ الموديل | `src/final_eval.py` (جديد) | 🔴 عالية، كل الباقي بيعتمد عليها | 1–2 ساعة |
-| 2 | **Error analysis**: FN وFP، معاملات LR، أمثلة | `src/error_analysis.py` (جديد) | 🔴 عالية | 1–2 ساعة |
-| 3 | **تطبيق Streamlit** | `app/app.py` (جديد) | 🟠 متوسطة | 2–3 ساعات |
-| 4 | **Data dictionary** | `docs/data_dictionary.md` (جديد) | 🟡 سهلة | 30–45 دقيقة |
-| 5 | **التقرير** (6 لـ 10 صفحات) | `reports/report.docx` أو pdf | 🔴 عالية | 4–6 ساعات |
-| 6 | تحديث `README.md`، وبيان المساهمة، والإفصاح عن الـ AI | `README.md` | 🟡 سهلة | 30 دقيقة |
-| 7 | **التحضير للمناقشة**: لازم الاثنين يشغّلوا ويعدّلوا الكود بإيدهم | القسم 6 | 🔴 عالية | مستمر |
-
-**التفاصيل الكاملة لكل مهمة بالقسم 5 تحت ⬇️**
+| # | المهمة | الملف | الأولوية |
+|---|---|---|---|
+| 1 | **التقرير** (6 لـ 10 صفحات): راجعوا المسودة، وكل رقم فيها إله مصدر بآخر الملف. بعدها حوّلوه لـ docx أو pdf | `reports/report.md` | 🔴 عالية |
+| 2 | **بيان المساهمة الفردية**: كل واحد يعبّي الفراغ تبعه | `README.md` (قسم Individual contribution) | 🔴 إجباري |
+| 3 | **الإفصاح عن الـ AI**: عدّلوا المسودة حسب استخدامكم الفعلي | `README.md` والتقرير والقسم 7 هون | 🔴 إجباري |
+| 4 | **التحضير للمناقشة**: لازم الاثنين يشغّلوا ويعدّلوا الكود بإيدهم | القسم 6 | 🔴 عالية |
+| 5 | فتح **Pull Request** من `emad` لـ `aws` بعد المراجعة (ممنوع push مباشر على `aws`) | GitHub | 🟡 |
 
 ### 🧭 كيف تبلش (للشريك)
-1. اعمل `clone` للـ branch `aws`، وجهّز الـ venv (القسم 2).
-2. شغّل السكربتات من 1 لـ 11 بالترتيب، وتأكد إنه النتائج نفس الأرقام بالقسم 4.
-3. اقرأ القسم 3 (القرارات) والقسم 4 (النتائج). **لازم تكون فاهمهم قبل ما تكتب التقرير.**
-4. ابلش بالمهمة 1، واعمل commit باسمك بعد كل مهمة.
+1. اعمل `clone`، واعمل checkout للـ branch `emad` (لحد ما ينعمل merge للـ PR على `aws`)، وجهّز البيئة على **WSL** بـ `.venv-wsl` (شوف `README.md`، لأنه على Windows الـ sklearn ممنوع بالـ Application Control).
+2. **ما تشغّل `split.py` ولا `final_eval.py`**. الـ test انستخدم مرة وحدة، والنتائج محفوظة.
+3. شغّل السكربتات بالترتيب اللي بـ `README.md`، وتأكد إنه الأرقام نفس القسم 4 هون.
+4. اقرأ القسم 3 (القرارات) والقسم 4 (النتائج) والمسودة `reports/report.md`، واعمل commit باسمك بعد كل مهمة.
 
 ---
 
@@ -113,7 +119,7 @@ pip install -r requirements.txt
 | القرار | السبب | الدليل |
 |---|---|---|
 | **حذف الـ 12 عمود تبع الفصلين** | **Leakage**: مش معروفة وقت التسجيل | عمود `2nd sem approved` لحاله AUC = **0.853**، وأحسن عمود وقت التسجيل 0.666 (`eda_06`) |
-| **حذف `Nacionality`** | 97.6% قيمة وحدة، ومعلومته موجودة بـ `International` | `eda_categorical_summary.csv` |
+| **حذف `Nacionality`** | **مكرر مع `International`** (وشبه ثابت 97.6%). التكرار هو السبب الأساسي | `docs/data_dictionary.md` |
 | **تجميع الفئات النادرة (< 1%)** بـ "infrequent" | بعض الأعمدة فيها 43 فئة، 31 منها نادرة | `OneHotEncoder(min_frequency=0.01)` |
 | **One-Hot للأعمدة الفئوية** | `Course = 9254` كود مش رقم، وما إله ترتيب | `CATEGORICAL` بـ `config.py` |
 | **الإبقاء على الـ outliers** | قيم حقيقية: طلاب كبار بالعمر، وعلامات ضمن مقياس 0 لـ 200. والعمر أقوى feature | `eda_outliers.csv` |
@@ -123,7 +129,7 @@ pip install -r requirements.txt
 | **Threshold = 0.20** | أقل تكلفة (5·FN + FP) على الـ validation | التجربة 4 |
 | **Imputation بالـ pipeline** | بدونه الموديل **بيكرش** على أول قيمة ناقصة | التجربة 5 |
 
-**المجموعة النهائية**: 23 feature (9 categorical، 8 binary، 7 numeric)، بتصير 92 عمود بعد الـ one-hot.
+**المجموعة النهائية**: 23 feature (8 categorical، 8 binary، 7 numeric)، بتصير 92 عمود بعد الـ one-hot.
 
 ---
 
@@ -205,7 +211,7 @@ pip install -r requirements.txt
 
 **تحليل الـ failure cases:**
 1. **القيم الناقصة بتسحب التنبؤ لـ "آمن"**: الـ imputation بيعبّي بقيمة "طالب عادي"، فمتوسط الاحتمال بينزل من 0.32 لـ 0.21، والـ recall بينهار. يعني **طالب بياناته ناقصة بيطلع آمن أكثر من الحقيقة**، وهاد خطر بنظام إنذار مبكر.
-2. **الـ macro features** (البطالة، التضخم، الـ GDP) فيها 10 قيم بس (سنوات التسجيل). تغييرها بيغيّر الإنذارات بدون سبب حقيقي.
+2. **الـ macro features** (البطالة، التضخم، الـ GDP) فيها 9 لـ 10 قيم بس بالـ train (البطالة 10، والتضخم 9، والـ GDP 10، حسب سنوات التسجيل). تغييرها بيغيّر الإنذارات بدون سبب حقيقي.
 
 **الفئات:**
 | الفئة | n | الترك الفعلي | نسبة الإنذارات | Recall | AUC |
@@ -271,7 +277,7 @@ pip install -r requirements.txt
 | 6. اختيار الموديل والـ threshold | ليش LR، وليش 0.20 | `exp4_*` |
 | 7. النتيجة النهائية على الـ test | | المهمة 1 |
 | 8. Error analysis والعدالة | FN وFP، والفئات | المهمة 2، `exp5` |
-| 9. الحدود | Enrolled=0، توقيت `Tuition`، الـ macro features، العدالة، داتا من بلد واحد (البرتغال) | |
+| 9. الحدود | Enrolled=0، توقيت `Tuition`، الـ macro features، العدالة، داتا من بلد واحد (البرتغال). **ملاحظة:** `Educational special needs` انترك رغم إنه 98.8% قيمة وحدة وAUC تبعه 0.501، يعني ما بيضيف إشي، بس ما بيضر | `docs/data_dictionary.md` |
 | ملحق | Experiment log، والإفصاح عن الـ AI | `experiment_log.csv` |
 
 ### المهمة 6: التسليم
