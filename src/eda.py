@@ -1,10 +1,5 @@
-"""Step 2b: Exploratory Data Analysis on the TRAINING set only.
-
-Produces figures in reports/figures/ and tables in reports/tables/.
-Run from the project root:   python src/eda.py
-"""
 import matplotlib
-matplotlib.use("Agg")                      # save figures without opening windows
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -26,7 +21,6 @@ def save(fig, name):
     print(f"  saved figure: reports/figures/{name}")
 
 
-# 1) Target distribution -------------------------------------------------------
 def plot_target(df):
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     df[TARGET].value_counts().plot.bar(ax=axes[0], color="steelblue")
@@ -40,7 +34,6 @@ def plot_target(df):
     save(fig, "eda_01_target.png")
 
 
-# 2) Numeric features vs dropout -----------------------------------------------
 def plot_numeric(df):
     fig, axes = plt.subplots(2, 4, figsize=(16, 7))
     for ax, col in zip(axes.flat, NUMERIC):
@@ -52,7 +45,6 @@ def plot_numeric(df):
     save(fig, "eda_02_numeric_vs_dropout.png")
 
 
-# 3) Dropout rate for each binary feature -------------------------------------
 def plot_binary(df):
     base = df[BINARY_TARGET].mean()
     rows = []
@@ -72,7 +64,6 @@ def plot_binary(df):
     save(fig, "eda_03_binary_dropout_rate.png")
 
 
-# 4) Categorical codes: how many categories, how rare? ------------------------
 def categorical_table(df):
     rows = []
     for col in CATEGORICAL:
@@ -86,7 +77,6 @@ def categorical_table(df):
     t.to_csv(TABLE_DIR / "eda_categorical_summary.csv", index=False)
     print("\nCategorical features (codes):\n", t.to_string(index=False))
 
-    # Dropout rate per course (the most interpretable categorical feature)
     c = (df.groupby("Course")[BINARY_TARGET].agg(["mean", "size"])
            .sort_values("mean"))
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -97,7 +87,6 @@ def categorical_table(df):
     save(fig, "eda_04_course_dropout_rate.png")
 
 
-# 5) Outliers (IQR rule) -------------------------------------------------------
 def outlier_table(df):
     rows = []
     for col in NUMERIC:
@@ -114,7 +103,6 @@ def outlier_table(df):
     print("\nOutliers by IQR rule:\n", t.to_string(index=False))
 
 
-# 6) Correlation between numeric features --------------------------------------
 def plot_correlation(df):
     cols = NUMERIC + BINARY + [BINARY_TARGET]
     corr = df[cols].corr()
@@ -124,10 +112,7 @@ def plot_correlation(df):
     save(fig, "eda_05_correlation.png")
 
 
-# 7) Leakage check: how well does EACH feature ALONE separate the classes? -----
 def leakage_check(df):
-    """Single-feature ROC-AUC. 0.5 = useless, 1.0 = perfect.
-    We use max(auc, 1-auc) so direction does not matter."""
     groups = {c: "enrollment" for c in CATEGORICAL + BINARY + NUMERIC}
     groups.update({c: "1st semester" for c in SEM1})
     groups.update({c: "2nd semester" for c in SEM2})
@@ -136,7 +121,6 @@ def leakage_check(df):
     for col, grp in groups.items():
         x = df[col]
         if col in CATEGORICAL:
-            # codes have no order -> replace each code by its dropout rate
             x = x.map(df.groupby(col)[BINARY_TARGET].mean())
         auc = roc_auc_score(y, x)
         rows.append({"feature": col, "group": grp,
@@ -174,4 +158,4 @@ if __name__ == "__main__":
     outlier_table(train)
     plot_correlation(train)
     leakage_check(train)
-    print("\nDone. Open reports/figures/ to see the plots.")
+    print("\nDone. Open reports/figures/ to see the plots.")

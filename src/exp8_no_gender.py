@@ -1,30 +1,17 @@
-"""Experiment 8 (extra, for the fairness discussion): what if the model is
-NOT allowed to use Gender?
-
-Same Logistic Regression (settings from best_params.json), same 5-fold CV
-as Experiment 4, TRAINING set only. The test set is NOT used, and the final
-model does NOT change - this is evidence for the report.
-
-Compared, from out-of-fold predictions:
-  ROC-AUC / PR-AUC (overall, and paired per fold), cost 5*FN + 1*FP at the
-  chosen threshold (decision.json), and per gender: false-alarm rate (FPR),
-  recall, alert rate. Gender: 1 = male, 0 = female.
-Run from the project root:   python src/exp8_no_gender.py
-"""
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (average_precision_score, confusion_matrix,
                              roc_auc_score)
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
-import models  # noqa: F401  (also silences the FutureWarning)
+import models
 from config import BINARY, ENROLLMENT_FEATURES, SEED, TABLE_DIR
 from experiment_log import log
 from final_model import load_decision
 from models import make_pipeline, tuned_models
 from preprocessing import load_train
 
-CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)   # as in Exp. 4
+CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 EXP = "E8 no gender (CV)"
 
 
@@ -37,7 +24,7 @@ def rates(y, yhat):
 if __name__ == "__main__":
     d = load_decision()
     THR, C_FN, C_FP = d["threshold"], d["cost_fn"], d["cost_fp"]
-    X, y = load_train(ENROLLMENT_FEATURES)        # Gender stays in X for the group split
+    X, y = load_train(ENROLLMENT_FEATURES)
     y = y.to_numpy()
     male = X["Gender"].to_numpy() == 1
 
@@ -47,7 +34,6 @@ if __name__ == "__main__":
     }
     scores, rows = {}, []
     for name, prep in variants.items():
-        # columns not listed in the preprocessor are dropped -> Gender unseen
         pipe = make_pipeline(tuned_models()[d["model"]], **prep)
         s = cross_val_predict(pipe, X, y, cv=CV, method="predict_proba", n_jobs=-1)[:, 1]
         scores[name] = s
@@ -69,7 +55,6 @@ if __name__ == "__main__":
     t = pd.DataFrame(rows)
     t.round(4).to_csv(TABLE_DIR / "exp8_no_gender.csv", index=False)
 
-    # Paired comparison per fold (same students in both variants)
     diffs = []
     for _, idx in CV.split(X, y):
         a = roc_auc_score(y[idx], scores["with Gender (final model)"][idx])

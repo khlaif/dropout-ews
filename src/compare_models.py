@@ -1,8 +1,3 @@
-"""Step 3: compare a baseline + 6 classifiers with 5-fold stratified CV
-on the TRAINING set (the test set is still untouched).
-
-Run from the project root:   python src/compare_models.py
-"""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -20,7 +15,6 @@ from sklearn.tree import DecisionTreeClassifier
 from config import SEED, ENROLLMENT_FEATURES, FIG_DIR, TABLE_DIR
 from preprocessing import build_preprocessor, load_train
 
-# Default settings for now; tuning comes in the experiments step.
 MODELS = {
     "Baseline (majority)": DummyClassifier(strategy="most_frequent"),
     "KNN (k=5)":           KNeighborsClassifier(n_neighbors=5),
@@ -78,4 +72,4 @@ if __name__ == "__main__":
             "val_roc_auc", "train_f1"]
     print("\nSummary (mean of 5 folds):\n", results[cols].round(3).to_string(index=False))
     print("\nSaved: reports/tables/models_cv_comparison.csv, "
-          "reports/figures/models_01_cv_comparison.png")
+          "reports/figures/models_01_cv_comparison.png")

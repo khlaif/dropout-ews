@@ -1,12 +1,3 @@
-"""Experiment 2: ALL features vs a SELECTED SUBSET vs PCA.
-
-- Selection: mutual information (SelectKBest) on the encoded columns,
-  fitted inside each CV training fold.
-- PCA: keep the first n principal components, also fitted inside the folds.
-Models: Logistic Regression (selected model) and KNN (distance-based,
-expected to gain most from fewer dimensions).
-Run from the project root:   python src/exp2_features.py
-"""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -16,7 +7,7 @@ from sklearn.feature_selection import SelectKBest, mutual_info_classif
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import Pipeline
 
-import models  # noqa: F401
+import models
 from config import SEED, ENROLLMENT_FEATURES, FIG_DIR, TABLE_DIR
 from models import tuned_models
 from preprocessing import build_preprocessor, load_train
@@ -41,7 +32,6 @@ def score(step, model, X, y):
 
 
 def top_features(X, y, n=15):
-    """For the report: which encoded columns carry most information?"""
     prep = build_preprocessor()
     A = prep.fit_transform(X)
     names = [c.split("__", 1)[1] for c in prep.get_feature_names_out()]

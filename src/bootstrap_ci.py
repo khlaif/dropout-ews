@@ -1,12 +1,3 @@
-"""95% bootstrap intervals for the final test metrics.
-
-Uses ONLY the saved predictions (reports/test_predictions.csv); test.csv is
-not read and no model is trained. Resamples the 885 test students with
-replacement (2000 times, SEED) to show how much the test numbers could move
-by chance - this is what we compare the CV result against.
-
-Run from the project root:   python src/bootstrap_ci.py
-"""
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score

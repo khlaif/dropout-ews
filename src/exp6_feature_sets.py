@@ -1,17 +1,9 @@
-"""Experiment 6 (extra): which information is the model allowed to use?
-
-A  enrollment features (main model, decision at enrollment)
-B  A without the timing-suspect columns (Tuition fees up to date, Debtor)
-C  A + 1st-semester results  (decision after the 1st semester)
-D  A + 1st + 2nd semester     (LEAKY: not available at decision time)
-Run from the project root:   python src/exp6_feature_sets.py
-"""
 import pandas as pd
 from sklearn.metrics import (average_precision_score, recall_score,
                              precision_score, roc_auc_score)
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
-import models  # noqa: F401
+import models
 from config import (SEED, CATEGORICAL, BINARY, NUMERIC, SEM1, SEM2, SUSPECT,
                     TABLE_DIR, TRAIN_CSV, BINARY_TARGET)
 from models import tuned_models, make_pipeline

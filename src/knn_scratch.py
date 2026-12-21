@@ -1,8 +1,3 @@
-"""Step 4: K-Nearest Neighbours implemented FROM SCRATCH with NumPy,
-then verified against scikit-learn on exactly the same inputs.
-
-Run from the project root:   python src/knn_scratch.py
-"""
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
@@ -14,29 +9,24 @@ from preprocessing import build_preprocessor, load_train
 
 
 class KNNScratch:
-    """Plain KNN: Euclidean distance + majority vote among the k nearest."""
-
     def __init__(self, k=5):
         self.k = k
 
     def fit(self, X, y):
-        # KNN does no "learning": it just memorises the training data.
         self.X_train = np.asarray(X, dtype=float)
         self.y_train = np.asarray(y, dtype=int)
         return self
 
     def _distances(self, x):
-        """Euclidean distance from ONE point x to EVERY training point."""
-        diff = self.X_train - x                    # shape (n_train, n_features)
-        return np.sqrt(np.sum(diff ** 2, axis=1))  # shape (n_train,)
+        diff = self.X_train - x
+        return np.sqrt(np.sum(diff ** 2, axis=1))
 
     def _neighbours(self, x):
         d = self._distances(x)
-        idx = np.argsort(d, kind="stable")[: self.k]   # k smallest distances
+        idx = np.argsort(d, kind="stable")[: self.k]
         return idx, d[idx]
 
     def predict_proba(self, X):
-        """Share of the k neighbours that are dropouts (class 1)."""
         X = np.asarray(X, dtype=float)
         p1 = np.empty(len(X))
         for i, x in enumerate(X):
@@ -48,7 +38,6 @@ class KNNScratch:
         return (self.predict_proba(X)[:, 1] > threshold).astype(int)
 
     def explain(self, x):
-        """Print the k neighbours of one point -> for manual tracing."""
         idx, dist = self._neighbours(np.asarray(x, dtype=float))
         print(f"  {'rank':>4} {'train_row':>9} {'distance':>9} {'label':>6}")
         for r, (j, d) in enumerate(zip(idx, dist), 1):
@@ -59,7 +48,6 @@ class KNNScratch:
 
 
 def toy_example():
-    """Tiny 2-feature example you can check by hand on paper."""
     print("=" * 60, "\nTOY EXAMPLE (check by hand)\n" + "=" * 60)
     X = np.array([[1, 1], [2, 1], [4, 4], [5, 4], [5, 5]])
     y = np.array([0, 0, 1, 1, 1])
@@ -76,11 +64,10 @@ def toy_example():
 def verify_against_sklearn(k=5):
     print("\n" + "=" * 60 + f"\nVERIFICATION vs scikit-learn (k={k})\n" + "=" * 60)
     X, y = load_train(ENROLLMENT_FEATURES)
-    # Internal validation split inside the TRAINING set (test set untouched)
     X_tr, X_val, y_tr, y_val = train_test_split(
         X, y, test_size=0.2, stratify=y, random_state=SEED)
 
-    prep = build_preprocessor()               # fitted on X_tr only
+    prep = build_preprocessor()
     A_tr = prep.fit_transform(X_tr)
     A_val = prep.transform(X_val)
     print(f"Same inputs for both: train {A_tr.shape}, validation {A_val.shape}")
@@ -116,4 +103,4 @@ def verify_against_sklearn(k=5):
 
 if __name__ == "__main__":
     toy_example()
-    verify_against_sklearn(k=5)
+    verify_against_sklearn(k=5)

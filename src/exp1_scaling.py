@@ -1,11 +1,3 @@
-"""Experiment 1: RAW vs SCALED numeric features.
-
-Hypothesis: distance-based models (KNN, SVM-RBF) and Logistic Regression
-change a lot; the Decision Tree does not (it only compares a feature with a
-threshold, so the unit of the feature does not matter).
-
-Run from the project root:   python src/exp1_scaling.py
-"""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -31,8 +23,6 @@ MODELS = {
 
 
 def distance_share(X):
-    """WHY scaling matters: which features dominate the Euclidean distance?
-    Average squared difference per column over random pairs of students."""
     rng = np.random.default_rng(SEED)
     rows = []
     for scale in [False, True]:
@@ -99,4 +89,4 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    run()

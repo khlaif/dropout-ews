@@ -1,26 +1,3 @@
-"""Step 13: ERROR ANALYSIS of the final model on the test set.
-
-Nothing is re-evaluated or re-tuned here:
-  * scores / predictions come from reports/test_predictions.csv
-    (written ONCE by final_eval.py);
-  * test.csv is read ONLY to fetch the features of the same rows
-    ("row" = row number in test.csv) - its labels are only used to check
-    that the rows line up with the saved predictions;
-  * the model is rebuilt from train.csv with build_final_model()
-    (identical to models/final_model.joblib, see final_model.py) and used
-    only to explain the saved scores (weight x scaled value).
-Nothing found here may feed back into model / threshold choices.
-
-Outputs
-  reports/error_groups.csv                      TP / FP / FN / TN profiles
-  reports/tables/error_courses.csv              errors per course
-  reports/tables/error_lr_coefficients.csv      all LR weights
-  reports/tables/error_examples.csv             3 explained mistakes (w*z and w*(z-mean))
-  reports/tables/error_subgroups_test_vs_exp5.csv
-  reports/figures/error_lr_coefficients.png
-
-Run from the project root:   python src/error_analysis.py
-"""
 import re
 
 import matplotlib
@@ -41,11 +18,7 @@ GROUPS_CSV = ROOT / "reports" / "error_groups.csv"
 EXP = "E7 error analysis (test)"
 
 
-# --------------------------------------------------------------------------
-# Readable names for one-hot columns ("cat__Course_9500" -> "Course = Nursing")
-# --------------------------------------------------------------------------
 def code_labels():
-    """{column: {code: label}} parsed from the official UCI descriptions."""
     v = pd.read_csv(RAW_DIR / "uci_variables.csv", encoding="utf-8",
                     encoding_errors="replace")
     out = {}
@@ -58,7 +31,6 @@ def code_labels():
 
 
 def readable(name, labels):
-    """Turn a ColumnTransformer output name into plain words."""
     part, col = name.split("__", 1)
     if part != "cat":
         return col
@@ -73,7 +45,6 @@ def readable(name, labels):
         return f"{base} = {code}"
 
 
-# --------------------------------------------------------------------------
 def profile(df, mask):
     d = df[mask]
     top = d["Course"].value_counts()
@@ -84,7 +55,7 @@ def profile(df, mask):
             "pct_scholarship": d["Scholarship holder"].mean(),
             "pct_fees_up_to_date": d["Tuition fees up to date"].mean(),
             "pct_debtor": d["Debtor"].mean(),
-            "pct_male": d["Gender"].mean(),             # Gender: 1 = male, 0 = female
+            "pct_male": d["Gender"].mean(),
             "pct_evening": 1 - d["Daytime/evening attendance"].mean(),
             "mean_admission_grade": d["Admission grade"].mean(),
             "top_course": d["course_name"].mode().iat[0] if len(d) else "",
@@ -94,7 +65,7 @@ def profile(df, mask):
 def subgroup_metrics(y, s, thr):
     yhat = (s >= thr).astype(int)
     return {"n": len(y), "true_rate": y.mean(), "alert_rate": yhat.mean(),
-            "fpr": yhat[y == 0].mean() if (y == 0).any() else np.nan,  # false alarms
+            "fpr": yhat[y == 0].mean() if (y == 0).any() else np.nan,
             "recall": recall_score(y, yhat, zero_division=0),
             "precision": precision_score(y, yhat, zero_division=0),
             "auc": roc_auc_score(y, s) if len(np.unique(y)) > 1 else np.nan,
@@ -106,7 +77,6 @@ if __name__ == "__main__":
     THR = decision["threshold"]
     labels = code_labels()
 
-    # --- Saved predictions + features of the same rows -----------------------
     pred = pd.read_csv(PRED_CSV)
     test = pd.read_csv(TEST_CSV)
     assert len(test) == len(pred), "test.csv and test_predictions.csv differ in length"
@@ -119,23 +89,18 @@ if __name__ == "__main__":
                       (y == 1) & (yhat == 0)], ["TP", "FP", "FN"], "TN")
     df["kind"] = kind
 
-    # --- Explain the saved scores with the (identical) final model -----------
     pipe = build_final_model()
     names = pipe["prep"].get_feature_names_out()
     nice = np.array([readable(n, labels) for n in names])
     coef = pipe["model"].coef_[0]
-    Z = pipe["prep"].transform(df[ENROLLMENT_FEATURES])        # scaled / one-hot values
-    contrib = Z * coef                                          # weight x value
+    Z = pipe["prep"].transform(df[ENROLLMENT_FEATURES])
+    contrib = Z * coef
     logit = contrib.sum(axis=1) + pipe["model"].intercept_[0]
     rebuilt = 1 / (1 + np.exp(-logit))
     gap = float(np.max(np.abs(rebuilt - s)))
     assert gap < 1e-5, f"model does not reproduce the saved scores (max gap {gap})"
     print(f"Saved scores reproduced by weight x value (max gap {gap:.1e})")
 
-    # Same explanation, but measured against the AVERAGE TRAINING student:
-    # w x (z - mean_train(z)).  A value of 0 now counts too (e.g. "fees NOT
-    # paid" when 88% of training students pay). Sum + average-student logit
-    # = the same logit, so the model and the scores do not change.
     X_train, _ = load_train(ENROLLMENT_FEATURES)
     z_mean = pipe["prep"].transform(X_train).mean(axis=0)
     contrib_c = (Z - z_mean) * coef
@@ -144,7 +109,6 @@ if __name__ == "__main__":
     print(f"Average training student: logit {logit_avg:+.3f} -> score "
           f"{1 / (1 + np.exp(-logit_avg)):.3f}")
 
-    # --- 1. Profiles of TP / FP / FN / TN -------------------------------------
     groups = pd.DataFrame([{"group": k, **profile(df, df["kind"] == k)}
                            for k in ["TP", "FN", "FP", "TN"]])
     groups.round(4).to_csv(GROUPS_CSV, index=False)
@@ -169,7 +133,6 @@ if __name__ == "__main__":
     print("\nErrors per course (test):")
     print(courses.round(2).to_string())
 
-    # --- 2. LR coefficients ----------------------------------------------------
     co = pd.DataFrame({"feature": nice, "column": names, "coef": coef}).sort_values("coef")
     co.round(4).to_csv(TABLE_DIR / "error_lr_coefficients.csv", index=False)
     top_pos, top_neg = co.tail(10).iloc[::-1], co.head(10)
@@ -194,9 +157,6 @@ if __name__ == "__main__":
     plt.savefig(FIG_DIR / "error_lr_coefficients.png", dpi=150)
     plt.close()
 
-    # --- 3. Three explained mistakes ------------------------------------------
-    # Fixed rule (no cherry-picking): the 2 most confident misses (lowest
-    # score among FN) and the most confident false alarm (highest among FP).
     fn = df[df["kind"] == "FN"].nsmallest(2, "score")
     fp = df[df["kind"] == "FP"].nlargest(1, "score")
     examples = []
@@ -204,7 +164,6 @@ if __name__ == "__main__":
         i = int(r["row"])
         raw = pd.Series(contrib[i], index=nice)
         cen = pd.Series(contrib_c[i], index=nice)
-        # union of the 6 biggest pushes under each method, ordered by the centred one
         keep = (raw[raw != 0].abs().nlargest(6).index
                 .union(cen.abs().nlargest(6).index))
         t = (pd.DataFrame({"w_x_z": raw[keep], "w_x_(z-mean)": cen[keep]})
@@ -227,7 +186,6 @@ if __name__ == "__main__":
                                             for f, v in t["w_x_(z-mean)"].head(3).items()))
     pd.DataFrame(examples).round(4).to_csv(TABLE_DIR / "error_examples.csv", index=False)
 
-    # --- 4. Sub-groups on TEST vs Experiment 5 (validation part of train) ----
     sub = {
         "age < 25": df["Age at enrollment"] < 25,
         "age >= 25": df["Age at enrollment"] >= 25,

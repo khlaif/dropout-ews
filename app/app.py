@@ -1,14 +1,3 @@
-"""Student dropout early-warning: a decision aid for the academic counsellor.
-
-Run from the project root:   streamlit run app/app.py
-
-- Model: build_final_model() = the final Logistic Regression, trained on
-  train.csv (identical to models/final_model.joblib). test.csv is not used.
-- Threshold: read from reports/tables/decision.json.
-- Explanation: each factor's push compared with the AVERAGE training
-  student, w x (z - mean), as in src/error_analysis.py.
-- Warning numbers: read from the saved test results (reports/tables).
-"""
 import sys
 from pathlib import Path
 
@@ -16,20 +5,17 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from config import BINARY, CATEGORICAL, ENROLLMENT_FEATURES, NUMERIC, TABLE_DIR  # noqa: E402
-from error_analysis import code_labels, readable  # noqa: E402
-from final_model import build_final_model, load_decision  # noqa: E402
-from preprocessing import load_train  # noqa: E402
+from config import BINARY, CATEGORICAL, ENROLLMENT_FEATURES, NUMERIC, TABLE_DIR
+from error_analysis import code_labels, readable
+from final_model import build_final_model, load_decision
+from preprocessing import load_train
 
-# Plain words for the 0/1 columns (from uci_variables.csv)
 BINARY_WORDS = {"Gender": ("Female", "Male"),
                 "Daytime/evening attendance": ("Evening", "Daytime")}
 
 
-# ---------------------------------------------------------------- model ---
 @st.cache_resource
 def load_model():
-    """Train once per app start: pipeline, threshold, training data, average z."""
     pipe = build_final_model()
     X_train, _ = load_train(ENROLLMENT_FEATURES)
     z_mean = pipe["prep"].transform(X_train).mean(axis=0)
@@ -37,18 +23,15 @@ def load_model():
 
 
 def default_student(X_train):
-    """Median for numeric columns, most frequent value for the others."""
     return {c: (X_train[c].median() if c in NUMERIC else X_train[c].mode()[0])
             for c in ENROLLMENT_FEATURES}
 
 
 def risk_score(pipe, student):
-    """The model's score for one student (0 = low risk, 1 = high risk)."""
     return float(pipe.predict_proba(pd.DataFrame([student]))[0, 1])
 
 
 def top_factors(pipe, z_mean, student, labels, n=5):
-    """The n biggest pushes compared with the average training student."""
     z = pipe["prep"].transform(pd.DataFrame([student]))[0]
     push = pipe["model"].coef_[0] * (z - z_mean)
     names = [readable(f, labels) for f in pipe["prep"].get_feature_names_out()]
@@ -56,9 +39,7 @@ def top_factors(pipe, z_mean, student, labels, n=5):
     return t.reindex(t["push"].abs().sort_values(ascending=False).index).head(n)
 
 
-# ------------------------------------------------------------- warnings ---
 def warning_numbers():
-    """Numbers for the warnings, from the one-time test evaluation."""
     final = pd.read_csv(TABLE_DIR / "final_test_metrics.csv").iloc[0]
     g = pd.read_csv(TABLE_DIR / "error_subgroups_test_vs_exp5.csv").set_index("group")
     return {"alert": final["alert_rate"],
@@ -85,12 +66,10 @@ def show_warnings(w):
         "student's value, which lowers the score. Enter real values.")
 
 
-# ------------------------------------------------------------------- UI ---
 def ask_student(X_train, labels):
-    """One input per feature; defaults = median / most frequent value."""
     d, s = default_student(X_train), {}
     for c in CATEGORICAL:
-        codes = X_train[c].value_counts().index.tolist()      # most common first
+        codes = X_train[c].value_counts().index.tolist()
         s[c] = st.selectbox(c, codes, index=codes.index(d[c]), key=c,
                             format_func=lambda k, c=c: labels[c].get(int(k), str(k)))
     for c in BINARY:

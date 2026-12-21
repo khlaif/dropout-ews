@@ -1,13 +1,8 @@
-"""Step 1: download the dataset once, save a raw copy, and take a first look.
-
-Run from the project root:   python src/load_data.py
-"""
 import pandas as pd
 from config import RAW_CSV, RAW_DIR, UCI_ID, TARGET, BINARY_TARGET
 
 
 def download_raw() -> pd.DataFrame:
-    """Fetch from UCI the first time, then always reuse the local copy."""
     if RAW_CSV.exists():
         return pd.read_csv(RAW_CSV)
     from ucimlrepo import fetch_ucirepo
@@ -15,13 +10,11 @@ def download_raw() -> pd.DataFrame:
     df = ds.data.features.join(ds.data.targets)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(RAW_CSV, index=False)
-    # Save the official variable descriptions -> start of our data dictionary
     ds.variables.to_csv(RAW_DIR / "uci_variables.csv", index=False)
     return df
 
 
 def add_binary_target(df: pd.DataFrame) -> pd.DataFrame:
-    """Dropout -> 1, Graduate/Enrolled -> 0."""
     df = df.copy()
     df[BINARY_TARGET] = (df[TARGET] == "Dropout").astype(int)
     return df

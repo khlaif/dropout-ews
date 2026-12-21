@@ -1,15 +1,3 @@
-"""Tiny helper: every experiment appends its results to ONE csv file.
-This file IS the 'experiment log' deliverable (including bad results).
-
-Long format: one row per metric, always the same 5 columns
-    timestamp, experiment, setting, metric, value
-A free-text note (e.g. "CRASH: ValueError") is stored as its own row with
-metric = "note", so the 'value' column mixes numbers and text. To get numbers:
-    df = pd.read_csv(LOG_CSV)
-    df["value"] = pd.to_numeric(df["value"], errors="coerce")   # notes -> NaN
-The old wide file (one row per call, wrong headers) is kept as
-reports/experiment_log_legacy.csv; see src/migrate_experiment_log.py.
-"""
 from datetime import datetime
 import pandas as pd
 from config import ROOT

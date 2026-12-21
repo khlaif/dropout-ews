@@ -117,7 +117,6 @@ dropout-ews/
 │   ├── experiment_log.py       # log(...) helper
 │   ├── final_model.py          # build_final_model() + reproduction check
 │   └── *.py                    # the scripts in the table above
-├── HANDOFF.md                  # team handoff notes (Arabic)
 ├── requirements.txt
 └── README.md
 ```

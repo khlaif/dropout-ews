@@ -1,20 +1,3 @@
-"""One-time migration of the experiment log from the old wide format to the
-long format written by experiment_log.log().
-
-Why: the old log() wrote the header only once, from the FIRST row's metrics
-(roc_auc, f1, recall). Later rows had other metrics and more fields, so the
-file could not be read by pandas, and e.g. the E3 rows stored train_auc /
-val_auc under the headers roc_auc / f1.
-
-How: every old row is (time, experiment, setting, value_1..value_k, note).
-The metric names are recovered from the log(...) call that wrote the row
-(see METRICS below, copied from the src/*.py call sites). When one
-experiment had two versions, the number of values tells them apart. Nothing
-is dropped: each value becomes one row, each non-empty note one 'note' row.
-
-Run once from the project root:   python src/migrate_experiment_log.py
-It refuses to run if the log is already in the long format.
-"""
 import csv
 import shutil
 import sys
@@ -24,7 +7,6 @@ from experiment_log import COLUMNS, LOG_CSV
 
 LEGACY_CSV = ROOT / "reports" / "experiment_log_legacy.csv"
 
-# experiment -> list of (rule on setting, metric names in log() order)
 METRICS = {
     "E1 scaling": [(None, ["roc_auc", "f1", "recall"])],
     "E2 features": [(None, ["val_auc", "val_auc_std"])],
@@ -34,7 +16,7 @@ METRICS = {
                                                "pr_auc", "cost"])],
     "E4 threshold": [(None, ["precision", "recall", "f1", "cost"])],
     "E5 robustness": [(None, ["auc", "recall", "precision", "alert_rate"]),
-                      (None, [])],                                   # crash: note only
+                      (None, [])],
     "E6 feature sets": [(None, ["roc_auc", "pr_auc", "recall@0.5", "precision@0.5"])],
     "FINAL test": [("calibration", ["brier", "brier_no_skill"]),
                    (None, ["precision", "recall", "f1", "roc_auc", "pr_auc",
@@ -58,7 +40,6 @@ METRICS = {
 
 
 def metric_names(experiment, setting, n_values):
-    """The one rule that matches this row's setting AND number of values."""
     found = [names for rule, names in METRICS[experiment]
              if (rule is None or rule in setting) and len(names) == n_values]
     if len(found) != 1:
@@ -73,7 +54,7 @@ if __name__ == "__main__":
     if header == COLUMNS:
         sys.exit("STOP: the log is already in the long format.")
     if not LEGACY_CSV.exists():
-        shutil.copyfile(LOG_CSV, LEGACY_CSV)            # keep the old file untouched
+        shutil.copyfile(LOG_CSV, LEGACY_CSV)
 
     with open(LEGACY_CSV, encoding="utf-8", newline="") as f:
         old = list(csv.reader(f))[1:]

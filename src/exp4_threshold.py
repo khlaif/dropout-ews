@@ -1,14 +1,3 @@
-"""Experiment 4: compare metrics + confusion matrices, then choose a
-decision THRESHOLD from validation predictions and the cost of errors.
-
-Validation predictions = out-of-fold (OOF) predictions: every training
-student is scored by a model that did NOT see that student (5-fold CV).
-The test set is still untouched.
-
-Cost of errors (decided with the user of the system, see README):
-    missing a dropout (FN) costs 5, an unnecessary alert (FP) costs 1.
-Run from the project root:   python src/exp4_threshold.py
-"""
 import json
 import matplotlib
 matplotlib.use("Agg")
@@ -21,7 +10,7 @@ from sklearn.metrics import (ConfusionMatrixDisplay, average_precision_score,
                              precision_recall_curve)
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
-import models  # noqa: F401  (also silences the FutureWarning)
+import models
 from config import SEED, ENROLLMENT_FEATURES, FIG_DIR, TABLE_DIR
 from models import tuned_models, make_pipeline
 from preprocessing import load_train
@@ -32,12 +21,10 @@ CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 
 
 def oof_scores(model, X, y):
-    """Out-of-fold score for every training row (+ the default threshold)."""
     pipe = make_pipeline(model)
     if hasattr(model, "predict_proba"):
         s = cross_val_predict(pipe, X, y, cv=CV, method="predict_proba", n_jobs=-1)[:, 1]
         return s, 0.5
-    # SVC without probability=True gives a signed distance to the boundary
     s = cross_val_predict(pipe, X, y, cv=CV, method="decision_function", n_jobs=-1)
     return s, 0.0
 
@@ -156,7 +143,6 @@ if __name__ == "__main__":
     table, scores = compare_models(X, y)
     plot_curves(y, scores)
 
-    # Selected model: highest ROC-AUC among models that give probabilities.
     candidates = table[~table["model"].str.startswith(("Baseline", "SVM"))]
     chosen = candidates.sort_values("roc_auc", ascending=False).iloc[0]["model"]
     print(f"\nSelected model (highest OOF ROC-AUC with probability output): {chosen}")

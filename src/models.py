@@ -1,10 +1,7 @@
-"""Build the 6 classifiers with the settings chosen in Experiment 3."""
 import json
 import os
 import warnings
 
-# scikit-learn 1.10 warns that LogisticRegression's 'C' will be renamed;
-# the results are identical, so we hide that warning (also in worker processes).
 os.environ.setdefault("PYTHONWARNINGS", "ignore::FutureWarning")
 warnings.filterwarnings("ignore", category=FutureWarning)
 

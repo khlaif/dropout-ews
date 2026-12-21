@@ -1,15 +1,3 @@
-"""Experiment 3: hyper-parameter tuning with cross-validation, and
-under-/over-fitting shown with TRAIN vs VALIDATION curves.
-
-Part A: validation curves (one parameter at a time)
-   - KNN: number of neighbours k
-   - Decision Tree: max_depth
-Part B: grid search for every model -> best settings saved for later steps.
-
-Metric: ROC-AUC (does not depend on the decision threshold, which we choose
-later in Experiment 4).
-Run from the project root:   python src/exp3_tuning.py
-"""
 import json
 import matplotlib
 matplotlib.use("Agg")
@@ -36,7 +24,6 @@ def pipe(model):
     return Pipeline([("prep", build_preprocessor()), ("model", model)])
 
 
-# ---------------------------------------------------------------- Part A ----
 def curve(X, y, model, param, values, label, xlabel, fname, log_x=False):
     tr, va = validation_curve(pipe(model), X, y, param_name=f"model__{param}",
                               param_range=values, cv=CV, scoring="roc_auc",
@@ -72,7 +59,6 @@ def curve(X, y, model, param, values, label, xlabel, fname, log_x=False):
     return values[best]
 
 
-# ---------------------------------------------------------------- Part B ----
 GRIDS = {
     "KNN": (KNeighborsClassifier(),
             {"n_neighbors": [5, 15, 31, 51, 75, 101], "weights": ["uniform", "distance"]}),
@@ -134,4 +120,4 @@ if __name__ == "__main__":
     with open(TABLE_DIR / "best_params.json", "w") as f:
         json.dump(best, f, indent=2, default=str)
     print("\nSaved: reports/tables/exp3_tuned_models.csv, best_params.json,"
-          " reports/figures/exp3_knn_k.png, exp3_tree_depth.png")
+          " reports/figures/exp3_knn_k.png, exp3_tree_depth.png")

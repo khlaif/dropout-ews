@@ -1,10 +1,3 @@
-"""Experiment 5: robustness to missing values, noise and distribution shift.
-
-The selected model (decision.json) is trained on 80% of the TRAINING set and
-evaluated on COPIES of the remaining 20% (internal validation part) that we
-deliberately damage. The test set is still untouched.
-Run from the project root:   python src/exp5_robustness.py
-"""
 import json
 import matplotlib
 matplotlib.use("Agg")
@@ -15,7 +8,7 @@ from sklearn.base import clone
 from sklearn.metrics import precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
-import models  # noqa: F401
+import models
 from config import (SEED, ENROLLMENT_FEATURES, NUMERIC, FIG_DIR, TABLE_DIR)
 from models import tuned_models, make_pipeline
 from preprocessing import load_train
@@ -68,7 +61,6 @@ if __name__ == "__main__":
 
     record("clean", "-", evaluate(pipe, X_ev, y_ev, thr))
 
-    # --- 1) Missing values --------------------------------------------------
     fragile = make_pipeline(clone(model), impute=False).fit(X_tr, y_tr)
     try:
         evaluate(fragile, add_missing(X_ev, 0.05), y_ev, thr)
@@ -81,12 +73,10 @@ if __name__ == "__main__":
         record("missing values", f"{int(frac * 100)}%",
                evaluate(pipe, add_missing(X_ev, frac), y_ev, thr))
 
-    # --- 2) Noise on numeric features ----------------------------------------
     for level in [0.1, 0.25, 0.5, 1.0, 2.0]:
         record("noise (numeric)", f"{level} x std",
                evaluate(pipe, add_noise(X_ev, level), y_ev, thr))
 
-    # --- 3) Distribution shift ------------------------------------------------
     shifted = X_ev.copy()
     shifted["Admission grade"] -= 15
     shifted["Previous qualification (grade)"] -= 15
@@ -99,7 +89,6 @@ if __name__ == "__main__":
     shifted["Debtor"] = 0
     record("shift", "everyone pays fees", evaluate(pipe, shifted, y_ev, thr))
 
-    # --- 4) Sub-groups (natural shift inside the data) -------------------------
     groups = {
         "age < 25": X_ev["Age at enrollment"] < 25,
         "age >= 25": X_ev["Age at enrollment"] >= 25,
@@ -109,7 +98,7 @@ if __name__ == "__main__":
         "evening classes": X_ev["Daytime/evening attendance"] == 0,
     }
     for g, m in groups.items():
-        if m.sum() < 20:          # too few students to say anything
+        if m.sum() < 20:
             continue
         record("sub-group", g, evaluate(pipe, X_ev[m], y_ev[m], thr))
 

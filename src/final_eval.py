@@ -1,17 +1,3 @@
-"""Step 12: FINAL evaluation on the held-out TEST set. Run this ONCE.
-
-1. Train the chosen pipeline (Logistic Regression, settings from
-   best_params.json) on the WHOLE training set (23 enrollment features).
-2. Read the decision threshold from decision.json (chosen in Experiment 4).
-3. Score test.csv once: precision, recall, F1, ROC-AUC, PR-AUC, confusion
-   matrix, cost = 5*FN + 1*FP. Same for the baseline(s).
-4. Compare with the cross-validation (out-of-fold) results of Experiment 4.
-5. Calibration curve + Brier score: is a score of 0.30 really a 30% risk?
-6. Save test predictions (so later steps never reopen test.csv) and the model.
-
-Nothing here is tuned on the test set: every choice was fixed before.
-Run from the project root:   python src/final_eval.py
-"""
 import json
 import sys
 
@@ -26,7 +12,7 @@ from sklearn.metrics import (average_precision_score, brier_score_loss,
                              confusion_matrix, f1_score, precision_score,
                              recall_score, roc_auc_score)
 
-import models  # noqa: F401  (also silences the FutureWarning)
+import models
 from config import (BINARY_TARGET, ENROLLMENT_FEATURES, FIG_DIR, ROOT,
                     TABLE_DIR, TEST_CSV)
 from experiment_log import log
@@ -48,7 +34,6 @@ def metrics_at(y, s, t, cost_fn, cost_fp):
     return {"precision": precision_score(y, yhat, zero_division=0),
             "recall": recall_score(y, yhat, zero_division=0),
             "f1": f1_score(y, yhat, zero_division=0),
-            # a constant score has no ranking -> AUC 0.5, PR-AUC = base rate
             "roc_auc": roc_auc_score(y, s), "pr_auc": average_precision_score(y, s),
             "TP": int(tp), "FP": int(fp), "FN": int(fn), "TN": int(tn),
             "cost": int(cost_fn * fn + cost_fp * fp),
@@ -56,12 +41,10 @@ def metrics_at(y, s, t, cost_fn, cost_fp):
 
 
 if __name__ == "__main__":
-    # --- Guard: the test set may be used ONCE. -----------------------------
     if PRED_CSV.exists() and "--force" not in sys.argv:
         sys.exit(f"STOP: {PRED_CSV.name} already exists -> the test set was already "
                  "used. Use the saved predictions instead of re-evaluating.")
 
-    # --- Decision fixed in Experiment 4 (never hard-coded here) ------------
     with open(TABLE_DIR / "decision.json") as f:
         decision = json.load(f)
     MODEL_NAME = decision["model"]
@@ -69,21 +52,18 @@ if __name__ == "__main__":
     assert MODEL_NAME == "Logistic Regression", f"unexpected model: {MODEL_NAME}"
     print(f"Decision: {MODEL_NAME}, threshold = {THR}, cost = {COST_FN}*FN + {COST_FP}*FP")
 
-    # --- 1. Fit on the WHOLE training set -----------------------------------
     X_train, y_train = load_train(ENROLLMENT_FEATURES)
     pipe = make_pipeline(tuned_models()[MODEL_NAME]).fit(X_train, y_train)
     baseline = make_pipeline(tuned_models()["Baseline (majority)"]).fit(X_train, y_train)
     print(f"Trained on {len(X_train)} training students, {len(ENROLLMENT_FEATURES)} features")
 
-    # --- 2. Open the test set: the one and only time ------------------------
     test = pd.read_csv(TEST_CSV)
     X_test, y_test = test[ENROLLMENT_FEATURES], test[BINARY_TARGET].to_numpy()
     s_test = pipe.predict_proba(X_test)[:, 1]
-    s_base = baseline.predict_proba(X_test)[:, 1]          # always 0 (majority = stay)
-    s_all = np.ones(len(y_test))                            # reference: alert everyone
+    s_base = baseline.predict_proba(X_test)[:, 1]
+    s_all = np.ones(len(y_test))
     print(f"Test set: {len(y_test)} students, dropout rate = {y_test.mean():.3f}")
 
-    # --- 3. Test metrics ----------------------------------------------------
     rows = [{"model": f"{MODEL_NAME} (t={THR})", **metrics_at(y_test, s_test, THR, COST_FN, COST_FP)},
             {"model": f"{MODEL_NAME} (t=0.5)", **metrics_at(y_test, s_test, 0.5, COST_FN, COST_FP)},
             {"model": "Baseline (majority)", **metrics_at(y_test, s_base, THR, COST_FN, COST_FP)},
@@ -97,9 +77,6 @@ if __name__ == "__main__":
             {k: r[k] for k in ["precision", "recall", "f1", "roc_auc", "pr_auc",
                                "TP", "FP", "FN", "TN", "cost", "alert_rate"]})
 
-    # --- 4. Test vs cross-validation (Experiment 4, out-of-fold on train) ---
-    # Read from Experiment 4's saved tables; counts differ in size
-    # (train 3539 vs test 885), so compare rates and cost PER STUDENT.
     scan = pd.read_csv(TABLE_DIR / "exp4_threshold_scan.csv")
     cv_t = scan.loc[(scan["threshold"] - THR).abs().idxmin()]
     cv_auc = pd.read_csv(TABLE_DIR / "exp4_metrics_default_threshold.csv")
@@ -124,12 +101,9 @@ if __name__ == "__main__":
     print(compare.round(3).to_string(index=False))
     print("Note: CV std of ROC-AUC across folds was about 0.005 (Experiment 3).")
 
-    # --- 5. Calibration -----------------------------------------------------
     brier = brier_score_loss(y_test, s_test)
-    # reference: always predict the training dropout rate (no information)
     brier_ref = brier_score_loss(y_test, np.full(len(y_test), y_train.mean()))
     frac_pos, mean_pred = calibration_curve(y_test, s_test, n_bins=10, strategy="uniform")
-    # same binning rule as calibration_curve (searchsorted on the inner edges)
     counts = np.bincount(np.searchsorted(np.linspace(0, 1, 11)[1:-1], s_test), minlength=10)
     bins = pd.DataFrame({"mean_score": mean_pred, "observed_dropout_rate": frac_pos,
                          "n": counts[counts > 0]})
@@ -157,8 +131,6 @@ if __name__ == "__main__":
     plt.savefig(CALIB_PNG, dpi=150)
     plt.close()
 
-    # --- 6. Save predictions and the model ----------------------------------
-    # test.csv was written with index=False, so "row" = row number in test.csv.
     pd.DataFrame({"row": np.arange(len(y_test)), "y_true": y_test,
                   "score": s_test.round(6), "prediction": (s_test >= THR).astype(int)}
                  ).to_csv(PRED_CSV, index=False)
